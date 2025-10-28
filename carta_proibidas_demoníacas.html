@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cartas proibidas demoniacas</title>
+    <style>
+        body {
+            background: linear-gradient(to bottom, #2c0404, #1a001a, #000);
+            color: #fff;
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff4444;
+            animation: pulseTitle 2s infinite;
+        }
+        @keyframes pulseTitle {
+            0% { text-shadow: 0 0 10px #ff4444; }
+            50% { text-shadow: 0 0 20px #ff4444; }
+            100% { text-shadow: 0 0 10px #ff4444; }
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* ESTILOS MODIFICADOS PARA OS JOGADORES */
+        .nome-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .jogador-container {
+            padding: 20px 30px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            min-width: 200px;
+        }
+        .jogador-container.vez {
+            background: rgba(139, 0, 0, 0.3);
+            animation: efeito-fogo 1.5s infinite alternate;
+        }
+        @keyframes efeito-fogo {
+            0% {
+                box-shadow: 0 0 10px #ff4400,
+                           0 0 20px #ff4400,
+                           0 0 30px #ff4400,
+                           inset 0 0 10px #ff4400;
+                border-color: #ff4400;
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 20px #ff4400,
+                           0 0 40px #ff4400,
+                           0 0 60px #ff4400,
+                           0 0 80px #ff4400,
+                           inset 0 0 20px #ff4400;
+                border-color: #ff8800;
+                transform: scale(1.05);
+            }
+            100% {
+                box-shadow: 0 0 15px #ff4400,
+                           0 0 30px #ff4400,
+                           0 0 45px #ff4400,
+                           inset 0 0 15px #ff4400;
+                border-color: #ff2200;
+                transform: scale(1.02);
+            }
+        }
+        .indicador-chamas {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5em;
+            animation: chamas-pulando 0.8s infinite alternate;
+        }
+        @keyframes chamas-pulando {
+            0% { transform: translateX(-50%) translateY(0); }
+            100% { transform: translateX(-50%) translateY(-5px); }
+        }
+        .jogador-container label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .jogador-container input {
+            padding: 10px;
+            font-size: 20px;
+            border-radius: 8px;
+            border: 1px solid #ff4444;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            width: 150px;
+            transition: border-color 0.3s;
+            text-align: center;
+        }
+        .jogador-container input:focus {
+            border-color: #ff9999;
+            outline: none;
+        }
+        .status-vez {
+            font-size: 0.9em;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .botao {
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .botao:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.7);
+        }
+        .botao::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        .botao:hover::after {
+            left: 100%;
+        }
+        .botao:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #verdade { background: #006400; }
+        #desafio { background: #8B0000; }
+        #surpresa { background: #6666ff; }
+        #punicao { background: #8B008B; }
+        #Indisponível { background: #4B0082; }
+        #cumprir { background: #228B22; }
+        #recusar { background: #B22222; }
+        #carta {
+            margin: 30px auto;
+            font-size: 22px;
+            min-height: 120px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+            max-width: 600px;
+            transition: transform 0.5s;
+        }
+        #carta.sorteada {
+            animation: flipCard 0.4s ease-in-out;
+        }
+        @keyframes flipCard {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+            100% { transform: rotateY(360deg); }
+        }
+        #timer, #placar {
+            margin: 20px 0;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ff4444;
+        }
+        #timer.piscar {
+            animation: piscar 0.5s infinite;
+            color: #ff4444;
+        }
+        @keyframes piscar {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        #mensagem {
+            display: none;
+            color: #ffcc00;
+            margin: 20px auto;
+            font-size: 20px;
+            max-width: 600px;
+            animation: fadeInOut 3s ease-in-out;
+            text-shadow: 0 0 5px #ffcc00;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(10px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(10px); }
+        }
+        .particle {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.8;
+            animation: floatUp 2s forwards;
+            pointer-events: none;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .nome-container { flex-direction: column; gap: 15px; }
+            .jogador-container { min-width: auto; width: 80%; }
+            .jogador-container input { width: 80%; }
+            .botao { padding: 12px 35px; font-size: 23px; }
+            #carta, #mensagem { font-size: 18px; }
+            #timer, #placar { font-size: 20px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Cartas Proibidas Demoníacas</h1>
+        
+        <!-- CONTAINER DOS JOGADORES MODIFICADO -->
+        <div class="nome-container">
+            <div class="jogador-container" id="jogador1-container">
+                <div class="indicador-chamas">🔥</div>
+                <label>Nome Jogador 1:</label>
+                <input id="nomeJ1" type="text" placeholder="Jogador 1">
+                <div class="status-vez" id="status-j1">Sua vez!</div>
+            </div>
+            
+            <div class="jogador-container" id="jogador2-container">
+                <div class="indicador-chamas">🔥</div>
+                <label>Nome Jogador 2:</label>
+                <input id="nomeJ2" type="text" placeholder="Jogador 2">
+                <div class="status-vez" id="status-j2">Aguardando...</div>
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button class="botao" id="verdade"> Verdade</button>
+            <button class="botao" id="desafio"> Desafio</button>
+            <button class="botao" id="surpresa"> Surpresa</button>
+            <button class="botao" id="punicao"> Punição</button>
+            <button class="botao" id="Indisponível"> Indisponível </button>
+        </div>
+        
+        <div id="carta">Clique em uma categoria para sortear uma carta.</div>
+        <div id="timer"></div>
+        <div id="placar">Jogador 1: 0 | Jogador 2: 0</div>
+        <div id="mensagem"></div>
+        
+        <div class="button-container">
+            <button class="botao" id="cumprir" disabled> Cumprir</button>
+            <button class="botao" id="recusar" disabled> Recusar</button>
+        </div>
+    </div>
+
+    <script>
+        // VARIÁVEIS DAS CARTAS (você pode adicionar suas cartas aqui)
+        const verdades = [
+            " Conte uma fantasia secreta",
+            " Qual seu maior fetiche?",
+            " qual a coisa mais pribida e errada que voce fez?",
+  // 30 cartas existentes
+    "Qual é a coisa mais suja que você já imaginou fazer comigo na cama?",
+    "O que você gostaria que eu sussurrasse no seu ouvido enquanto te fodo?",
+    "Qual fantasia sexual comigo te deixa tão excitado(a) que você não aguenta?",
+    "Como foi o momento em que você mais quis me comer, e por quê?",
+    "Qual parte do meu corpo te faz querer se masturbar só de pensar?",
+    "O que no meu jeito te deixa com tanto tesão que você não explica?",
+    "Qual sonho sexual comigo te fez acordar querendo gozar?",
+    "Qual memória nossa te excita tanto que você já se tocou pensando nela?",
+    "Se pudesse me descrever como uma transa selvagem, o que diria?",
+    "Qual olhar meu te faz querer arrancar minha roupa na hora?",
+    "Qual gesto meu te provoca um tesão que você tenta esconder?",
+    "Qual momento nosso te deixou com a buceta molhada ou o pau duro?",
+    "Qual lembrança nossa te faz querer ser mais pervertido(a) comigo?",
+    "Se pudesse me foder por uma noite inteira, como descreveria cada detalhe?",
+    "Qual é a fantasia mais depravada que você já teve comigo?",
+    "Onde no seu corpo você mais deseja minha boca agora, e por quê?",
+    "Como seria um sexo nosso em público, na sua imaginação mais suja?",
+    "Qual parte do seu corpo você acha que eu chuparia com mais vontade?",
+    "Como você descreveria um orgasmo nosso, se fosse só nós dois?",
+    "Qual apelido pornô você me daria se estivesse me fodendo agora?",
+    "Qual foi o momento mais quente entre nós que ainda te faz tremer?",
+    "Se eu estivesse pelado(a) agora, o que você diria para me provocar?",
+    "Qual gesto meu te faz querer me dominar ou ser dominado(a)?",
+    "Qual palavra suja descreveria o que você quer fazer comigo agora?",
+    "Qual momento embaraçoso nosso te excitou mais do que você admite?",
+    "Qual segredo sexual sobre nós você guardou para se masturbar depois?",
+    "Como você descreveria a sensação de me chupar até o clímax?",
+    "Qual é o pensamento mais pervertido que você já teve sobre nós dois?",
+    "Como seria um sexo tão selvagem comigo que nos deixaria sem fôlego?",
+    "Qual parte minha você quer lamber agora, e como faria isso?",
+    // 100 novas cartas
+    "Qual foi o momento mais quente que você imaginou comigo num motel?",
+    "O que eu poderia sussurrar pra te fazer perder o controle agora?",
+    "Qual fantasia comigo te deixa tão excitado(a) que você não admite?",
+    "Quando foi que você quis me beijar e teve que se segurar?",
+    "Qual parte do meu corpo te faz sonhar com coisas bem safadas?",
+    "O que no meu sorriso te dá um arrepio de tesão?",
+    "Qual sonho erótico comigo te fez acordar querendo me ligar?",
+    "Qual momento nosso te deixou com vontade de se tocar na hora?",
+    "Se eu fosse uma transa selvagem, como você me descreveria?",
+    "Qual gesto meu te faz querer me agarrar sem pensar?",
+    "Quando minha voz te deixou com tesão sem você esperar?",
+    "Qual lembrança nossa te faz querer ser mais pervertido(a)?",
+    "Se pudesse me foder em qualquer lugar, onde e como seria?",
+    "Qual fantasia secreta comigo você guarda só pra você?",
+    "Onde no seu corpo você quer meu toque mais agora?",
+    "Como seria um sexo nosso num cinema vazio, na sua cabeça?",
+    "Qual parte minha você acha que eu chuparia com mais desejo?",
+    "Como você descreveria um orgasmo nosso se fosse só nós dois?",
+    "Qual apelido safado você me daria se me tivesse na cama?",
+    "Qual momento nosso te fez querer me comer sem parar?",
+    "Se eu estivesse pelado(a) agora, o que você diria pra me provocar?",
+    "Qual toque meu te faz querer se entregar completamente?",
+    "Qual palavra quente define o que você quer fazer comigo agora?",
+    "Qual momento embaraçoso nosso te excitou mais do que você quis?",
+    "Qual segredo sexual sobre mim você usa pra se masturbar?",
+    "Como seria me lamber até eu gozar, na sua imaginação?",
+    "Qual é o pensamento mais sujo que você já teve sobre nós?",
+    "Como seria um sexo tão intenso comigo que te faria gritar?",
+    "Qual parte minha você quer morder agora, e como faria?",
+    "Quando meu cheiro te deixou louco(a) de tesão?",
+    "O que eu faço que te faz querer me puxar pra um canto escuro?",
+    "Qual fantasia comigo você repetiria agora se pudesse?",
+    "Quando foi que você quis me chupar e teve que disfarçar?",
+    "Qual parte do seu corpo você acha que eu não resistiria?",
+    "Se pudesse me provocar com uma frase, qual seria agora?",
+    "Qual momento nosso te fez querer rasgar minha roupa?",
+    "O que no meu corpo te faz pensar em sexo o dia todo?",
+    "Qual é a coisa mais safada que você já quis me pedir?",
+    "Como seria um beijo nosso que te faria perder o fôlego?",
+    "Qual movimento meu te faz imaginar uma transa animal?",
+    "Qual é o lugar mais louco onde você imaginou me foder?",
+    "O que no meu jeito de falar te dá vontade de me calar com um beijo?",
+    "Qual fantasia comigo te faz corar só de lembrar?",
+    "Quando foi que você se tocou pensando em mim? Conta tudo!",
+    "Qual parte minha combinaria perfeitamente com sua boca?",
+    "Se pudesse me dominar por uma noite, o que faria primeiro?",
+    "Qual é o som meu que te deixa com tesão só de imaginar?",
+    "Qual momento nosso te fez querer gritar de desejo?",
+    "O que você diria pra me fazer gozar só com palavras?",
+    "Qual é a fantasia mais proibida que você já teve comigo?",
+    "Qual toque meu te faz querer me agarrar na hora?",
+    "Como seria um sexo nosso num carro parado, na sua cabeça?",
+    "Qual parte do meu corpo te dá vontade de esfregar agora?",
+    "Qual é a coisa mais embaraçosa que você já quis fazer comigo?",
+    "O que no meu olhar te faz querer me foder sem parar?",
+    "Qual sonho com nós dois te fez acordar querendo mais?",
+    "Qual parte minha você mais quer chupar agora?",
+    "Como seria me provocar até eu implorar por você?",
+    "Qual momento nosso te deixou com vontade de se masturbar?",
+    "O que no meu jeito te faz querer ser mais safado(a)?",
+    "Qual é o lugar onde você mais queria transar comigo?",
+    "Qual toque seu você acha que me faria gozar rápido?",
+    "Qual é a fantasia comigo que te faz tremer de excitação?",
+    "O que eu poderia fazer agora que te deixaria louco(a)?",
+    "Qual momento nosso te fez querer me beijar com força?",
+    "Qual é o pensamento mais quente que você já teve sobre mim?",
+    "Como seria um sexo nosso num banheiro público, na sua imaginação?",
+    "Qual parte minha te dá vontade de lamber sem parar?",
+    "Qual é a coisa mais safada que você já imaginou comigo?",
+    "O que no meu jeito de andar te faz querer me agarrar?",
+    "Qual fantasia comigo te deixa com calor só de pensar?",
+    "Quando foi que minha voz te deu arrepios de tesão?",
+    "Qual parte sua você acha que eu chuparia com mais vontade?",
+    "Se pudesse me provocar em público, o que faria?",
+    "Qual momento nosso te fez querer tirar minha roupa com pressa?",
+    "O que no meu corpo te faz imaginar uma transa intensa?",
+    "Qual é a fantasia mais embaraçosa que você já teve comigo?",
+    "Como seria um sexo nosso num quarto escuro, na sua cabeça?",
+    "Qual toque meu te faz querer se entregar completamente?",
+    "Qual é a coisa mais pervertida que você já quis me dizer?",
+    "O que no meu jeito de sorrir te dá vontade de me foder?",
+    "Qual momento nosso te fez querer me chupar na hora?",
+    "Qual é o lugar mais ousado onde você imaginou me comer?",
+    "O que no meu jeito de falar te deixa com tesão?",
+    "Qual fantasia comigo te faz querer se tocar agora?",
+    "Qual parte minha você acha que ficaria perfeita na sua boca?",
+    "Se pudesse me foder por horas, como começaria?",
+    "Qual é o som meu que te faz querer me agarrar?",
+    "Qual momento nosso te deixou com vontade de gritar meu nome?",
+    "O que você diria pra me provocar até eu gozar?",
+    "Qual é a fantasia mais quente que você já teve comigo?",
+    "Qual toque meu te faz querer me foder sem parar?",
+    "Como seria um sexo nosso na chuva, na sua imaginação?",
+    "Qual parte minha te dá vontade de beijar agora?",
+    "Qual é a coisa mais safada que você já quis tentar comigo?",
+    "O que no meu jeito de te olhar te faz querer me comer?",
+    "Qual fantasia comigo te deixa sem fôlego só de pensar?",
+    "Quando foi que meu toque te deixou louco(a) de tesão?",
+    "Qual parte sua você acha que eu lamberia com mais vontade?",
+    "Se pudesse me provocar com um toque, qual seria?"
+        ];
+
+        const desafios = [
+             // 30 cartas existentes
+    "Faça um gemido intenso enquanto me encara por 30 segundos.",
+    "Toque sua própria virilha de forma provocante por 20 segundos, mantendo contato visual.",
+    "Imite uma cena de sexo com gestos exagerados por 30 segundos enquanto eu observo.",
+    "Dança nua em câmera lenta por 1 minuto enquanto eu sorrio.",
+    "Sussurre uma frase tão safada que te faça corar por 15 segundos, com meu olhar fixo.",
+    "Imite um orgasmo com gemidos altos por 20 segundos, enquanto eu comento.",
+    "Toque seu próprio corpo como se eu estivesse te chupando por 30 segundos.",
+    "Faça uma pose nua que revele um desejo secreto por 15 segundos, enquanto eu observo.",
+    "Imite um boquete ou dedada com gestos por 20 segundos, mantendo contato visual.",
+    "Faça uma dança sensual desajeitada por 30 segundos enquanto eu rio alto.",
+    "Gema como se estivesse sendo fodido(a) por mim por 20 segundos.",
+    "Toque sua própria bunda de forma erótica por 20 segundos, enquanto eu faço comentários.",
+    "Imite uma transa selvagem com movimentos do corpo por 30 segundos, com meu olhar fixo.",
+    "Faça uma expressão de clímax exagerado por 20 segundos enquanto eu te encaro.",
+    "Descreva como me chuparia com detalhes por 30 segundos, mantendo contato visual.",
+    "Imite um beijo apaixonado no ar por 20 segundos, olhando diretamente para mim.",
+    "Toque seu próprio pescoço de forma sensual por 20 segundos, enquanto eu observo.",
+    "Faça uma dança nua com gestos embaraçosos por 1 minuto enquanto eu aplaudo.",
+    "Imite o som de uma palmada erótica por 15 segundos, com meu sorriso te encarando.",
+    "Confesse um momento embaraçoso de tesão por mim por 20 segundos, enquanto eu rio.",
+    "Imite uma transa lenta com gestos por 30 segundos, enquanto eu comento.",
+    "Toque sua própria cintura de forma provocante por 20 segundos, mantendo contato visual.",
+    "Gema suavemente como se eu estivesse te tocando por 20 segundos.",
+    "Faça uma pose sexual que mostre onde você quer meu toque por 15 segundos.",
+    "Imite um striptease desajeitado por 30 segundos enquanto eu faço comentários.",
+    "Toque seu próprio rosto de forma erótica por 20 segundos, como se fosse eu te tocando.",
+    "Imite um orgasmo com movimentos do corpo por 30 segundos, enquanto eu observo.",
+    "Faça uma dança sensual com gestos exagerados por 30 segundos, enquanto eu aplaudo.",
+    "Sussurre algo tão quente que te deixe envergonhado(a) por 15 segundos, com meu olhar.",
+    "Imite uma cena de sexo em público com gestos por 30 segundos, enquanto eu sorrio.",
+   // 100 novas cartas
+    "Imite um orgasmo com gemidos altos por 30 segundos, olhando nos olhos do adversário.",
+    "Toque seu próprio corpo sensualmente por 20 segundos, como se fosse o adversário te tocando.",
+    "Faça uma dança sensual com movimentos lentos por 1 minuto, encarando o adversário.",
+    "Sussurre uma frase safada no ouvido do adversário por 15 segundos, mantendo contato visual.",
+    "Imite uma cena de sexo intenso com gestos por 30 segundos, sem tocar o adversário.",
+    "Toque sua própria coxa de forma provocante por 20 segundos, enquanto o adversário observa.",
+    "Faça uma pose nua que revele seu desejo mais quente por 15 segundos.",
+    "Imite um beijo apaixonado no ar por 20 segundos, olhando para o adversário.",
+    "Deslize as mãos pelo seu corpo como se estivesse sendo chupado(a) por 30 segundos.",
+    "Faça um striptease desajeitado por 1 minuto, enquanto o adversário ri.",
+    "Gema suavemente como se estivesse sendo tocado(a) pelo adversário por 20 segundos.",
+    "Imite uma transa selvagem com movimentos do corpo por 30 segundos, mantendo o olhar fixo.",
+    "Toque seu próprio pescoço de forma erótica por 20 segundos, enquanto o adversário faz comentários.",
+    "Faça uma expressão de prazer exagerada por 15 segundos enquanto o adversário te encara.",
+    "Imite um boquete ou dedada com gestos por 20 segundos, olhando para o adversário.",
+    "Dança sensualmente como se estivesse seduzindo o adversário por 30 segundos.",
+    "Toque seus próprios mamilos de forma provocante por 20 segundos, mantendo contato visual.",
+    "Imite um gemido longo e sensual por 20 segundos, como se estivesse no clímax.",
+    "Faça uma pose sexual que mostre onde você gostaria de ser tocado(a) por 15 segundos.",
+    "Sussurre uma confissão embaraçosa sobre o adversário por 15 segundos, com ele ouvindo.",
+    "Imite uma cena de sexo em câmera lenta por 30 segundos, enquanto o adversário observa.",
+    "Toque sua própria virilha de forma sensual por 20 segundos, encarando o adversário.",
+    "Faça uma dança nua desajeitada por 1 minuto, enquanto o adversário aplaude.",
+    "Imite o som de uma palmada erótica por 15 segundos, com o adversário rindo.",
+    "Deslize as mãos pelo seu corpo como se estivesse sendo dominado(a) por 30 segundos.",
+    "Faça uma expressão de tesão intenso por 20 segundos, olhando nos olhos do adversário.",
+    "Imite um striptease lento e provocante por 30 segundos, enquanto o adversário comenta.",
+    "Toque seu próprio rosto de forma erótica por 20 segundos, como se fosse o adversário.",
+    "Imite um orgasmo com movimentos do corpo por 30 segundos, mantendo o olhar fixo.",
+    "Faça uma pose nua que revele um desejo secreto por 15 segundos.",
+    "Sussurre algo tão safado que te faça corar por 15 segundos, com o adversário ouvindo.",
+    "Imite uma transa intensa com gestos exagerados por 30 segundos, enquanto o adversário observa.",
+    "Toque sua própria bunda de forma provocante por 20 segundos, encarando o adversário.",
+    "Faça uma dança sensual com um toque embaraçoso por 30 segundos, enquanto o adversário ri.",
+    "Imite um gemido de prazer como se estivesse sendo chupado(a) por 20 segundos.",
+    "Faça uma pose sexual que mostre onde você quer ser beijado(a) por 15 segundos.",
+    "Imite um beijo lento e sensual no ar por 20 segundos, olhando para o adversário.",
+    "Toque seu próprio cabelo de forma erótica por 20 segundos, enquanto o adversário faz comentários.",
+    "Imite uma cena de sexo público com gestos por 30 segundos, mantendo o olhar fixo.",
+    "Faça uma expressão de clímax por 20 segundos, enquanto o adversário te encara.",
+    "Imite um striptease rápido e embaraçoso por 30 segundos, enquanto o adversário aplaude.",
+    "Toque sua própria barriga de forma sensual por 20 segundos, encarando o adversário.",
+    "Imite o som de um sexo selvagem por 20 segundos, com o adversário observando.",
+    "Faça uma pose nua que revele um fetiche secreto por 15 segundos.",
+    "Sussurre uma frase sexual que te deixe envergonhado(a) por 15 segundos.",
+    "Imite uma transa lenta com gestos por 30 segundos, enquanto o adversário ri.",
+    "Toque seus próprios lábios de forma provocante por 20 segundos, mantendo contato visual.",
+    "Faça uma dança sensual com gestos exagerados por 30 segundos, enquanto o adversário comenta.",
+    "Imite um gemido de submissão por 20 segundos, como se o adversário te dominasse.",
+    "Faça uma pose sexual que mostre onde você quer ser lambido(a) por 15 segundos.",
+    "Imite um beijo intenso no ar por 20 segundos, encarando o adversário.",
+    "Toque sua própria nuca de forma erótica por 20 segundos, enquanto o adversário observa.",
+    "Imite uma cena de sexo em um elevador com gestos por 30 segundos.",
+    "Faça uma expressão de tesão louco por 20 segundos, olhando nos olhos do adversário.",
+    "Imite um striptease sensual e desajeitado por 30 segundos, enquanto o adversário ri.",
+    "Toque sua própria cintura de forma provocante por 20 segundos, encarando o adversário.",
+    "Imite o som de um orgasmo rápido por 15 segundos, com o adversário observando.",
+    "Faça uma pose nua que revele um desejo proibido por 15 segundos.",
+    "Sussurre algo tão quente que te faça tremer por 15 segundos, com o adversário ouvindo.",
+    "Imite uma transa selvagem com gestos por 30 segundos, enquanto o adversário aplaude.",
+    "Toque seu próprio ombro de forma sensual por 20 segundos, mantendo contato visual.",
+    "Faça uma dança nua com movimentos lentos por 1 minuto, enquanto o adversário comenta.",
+    "Imite um gemido de prazer intenso por 20 segundos, como se estivesse sendo tocado(a).",
+    "Faça uma pose sexual que mostre onde você quer ser mordido(a) por 15 segundos.",
+    "Imite um beijo apaixonado no ar por 20 segundos, enquanto o adversário te encara.",
+    "Toque sua própria coxa interna de forma erótica por 20 segundos, com o adversário observando.",
+    "Imite uma cena de sexo na praia com gestos por 30 segundos.",
+    "Faça uma expressão de clímax exagerado por 20 segundos, enquanto o adversário ri.",
+    "Imite um striptease rápido e embaraçoso por 30 segundos, enquanto o adversário faz comentários.",
+    "Toque seu próprio peito de forma sensual por 20 segundos, encarando o adversário.",
+    "Imite o som de uma transa intensa por 20 segundos, com o adversário observando.",
+    "Faça uma pose nua que revele um desejo secreto por 15 segundos.",
+    "Sussurre uma frase sexual que te deixe com vergonha por 15 segundos.",
+    "Imite uma transa lenta com gestos por 30 segundos, enquanto o adversário observa.",
+    "Toque sua própria barriga de forma provocante por 20 segundos, mantendo contato visual.",
+    "Faça uma dança sensual com gestos embaraçosos por 30 segundos, enquanto o adversário aplaude.",
+    "Imite um gemido de prazer como se estivesse sendo dominado(a) por 20 segundos.",
+    "Faça uma pose sexual que mostre onde você quer ser beijado(a) por 15 segundos.",
+    "Imite um beijo lento no ar por 20 segundos, encarando o adversário.",
+    "Toque seu próprio pescoço de forma erótica por 20 segundos, enquanto o adversário faz comentários.",
+    "Imite uma cena de sexo num carro com gestos por 30 segundos.",
+    "Faça uma expressão de tesão intenso por 20 segundos, olhando nos olhos do adversário.",
+    "Imite um striptease sensual e desajeitado por 30 segundos, enquanto o adversário ri.",
+    "Toque sua própria cintura de forma provocante por 20 segundos, encarando o adversário.",
+    "Imite o som de um orgasmo rápido por 15 segundos, com o adversário observando.",
+    "Faça uma pose nua que revele um desejo proibido por 15 segundos.",
+    "Sussurre algo tão quente que te faça tremer por 15 segundos, com o adversário ouvindo.",
+    "Imite uma transa selvagem com gestos por 30 segundos, enquanto o adversário aplaude.",
+    "Toque seu próprio ombro de forma sensual por 20 segundos, mantendo contato visual.",
+    "Faça uma dança nua com movimentos lentos por 1 minuto, enquanto o adversário comenta.",
+    "Imite um gemido de prazer intenso por 20 segundos, como se estivesse sendo tocado(a).",
+    "Faça uma pose sexual que mostre onde você quer ser mordido(a) por 15 segundos.",
+    "Imite um beijo apaixonado no ar por 20 segundos, enquanto o adversário te encara.",
+    "Toque sua própria coxa interna de forma erótica por 20 segundos, com o adversário observando.",
+    "Imite uma cena de sexo na praia com gestos por 30 segundos.",
+    "Faça uma expressão de clímax exagerado por 20 segundos, enquanto o adversário ri."
+        ];
+
+        const surpresas = [
+           
+            // 20 benéficas existentes
+    "O adversário deve gemer alto como se estivesse no clímax por 20 segundos enquanto você observa.",
+    "O adversário deve descrever como te foderia com detalhes por 30 segundos enquanto você relaxa.",
+    "O adversário deve tocar sua própria bunda de forma sensual por 20 segundos enquanto você faz comentários.",
+    "O adversário deve imitar uma cena de sexo em câmera lenta por 30 segundos enquanto você sorri.",
+    "O adversário deve confessar uma fantasia embaraçosa com você por 20 segundos enquanto você posa.",
+    "O adversário deve fazer uma dança nua desajeitada por 1 minuto enquanto você aplaude.",
+    "O adversário deve sussurrar algo tão safado que o faça corar por 15 segundos enquanto você ri.",
+    "O adversário deve imitar um boquete ou dedada com gestos por 20 segundos enquanto você observa.",
+    "O adversário deve tocar seu próprio peito de forma erótica por 20 segundos enquanto você comenta.",
+    "O adversário deve fazer uma pose nua que revele um desejo secreto por 15 segundos enquanto você sorri.",
+    "O adversário deve gemer como se estivesse sendo chupado(a) por você por 20 segundos.",
+    "O adversário deve descrever um sexo selvagem com você por 30 segundos enquanto você relaxa.",
+    "O adversário deve imitar um beijo apaixonado no ar por 20 segundos enquanto você faz comentários.",
+    "O adversário deve tocar sua própria cintura de forma sensual por 20 segundos enquanto você observa.",
+    "O adversário deve fazer uma dança sensual com gestos embaraçosos por 30 segundos enquanto você ri.",
+    "O adversário deve imitar o som de uma palmada erótica por 15 segundos enquanto você sorri.",
+    "O adversário deve confessar um momento de tesão por você por 20 segundos enquanto você posa.",
+    "O adversário deve imitar uma transa intensa com gestos por 30 segundos enquanto você aplaude.",
+    "O adversário deve tocar sua própria nuca de forma erótica por 20 segundos enquanto você observa.",
+    "O adversário deve fazer uma pose sexual que mostre onde quer ser tocado(a) por 15 segundos.",
+    // 30 maléficas existentes
+    "Toque sua própria virilha de forma provocante por 20 segundos, mantendo contato visual com o adversário.",
+    "Imite um orgasmo com gemidos altos enquanto o adversário te encara por 30 segundos.",
+    "Descreva como chuparia o adversário com detalhes por 30 segundos, mantendo o olhar fixo.",
+    "Faça uma dança nua desajeitada por 1 minuto enquanto o adversário ri.",
+    "Sussurre algo tão safado que te faça corar por 15 segundos, com o adversário ouvindo.",
+    "Imite uma cena de sexo intenso com gestos por 30 segundos, enquanto o adversário observa.",
+    "Toque seu próprio peito de forma erótica por 20 segundos, mantendo o olhar fixo no adversário.",
+    "Confesse um desejo secreto sobre o adversário por 20 segundos, enquanto ele faz comentários.",
+    "Faça uma pose nua e sensual por 15 segundos, enquanto o adversário elogia sarcasticamente.",
+    "Gema como se estivesse sendo dominado(a) pelo adversário por 20 segundos.",
+    "Imite um beijo intenso no ar por 20 segundos, encarando o adversário.",
+    "Toque sua própria nuca de forma provocante por 20 segundos, enquanto o adversário faz comentários.",
+    "Faça uma dança sensual com gestos embaraçosos por 30 segundos, enquanto o adversário ri.",
+    "Imite o som de uma palmada erótica por 15 segundos, com o adversário sorrindo.",
+    "Confesse um momento embaraçoso de tesão por 20 segundos, enquanto o adversário observa.",
+    "Imite uma transa lenta com gestos por 30 segundos, enquanto o adversário aplaude.",
+    "Toque sua própria barriga de forma sensual por 20 segundos, mantendo contato visual.",
+    "Gema suavemente como se estivesse sendo tocado(a) por 20 segundos, com o adversário rindo.",
+    "Faça uma pose sexual que revele um desejo secreto por 15 segundos, enquanto o adversário observa.",
+    "Descreva um sexo público com o adversário por 30 segundos, mantendo o olhar fixo.",
+    "Imite um boquete ou dedada com gestos por 20 segundos, enquanto o adversário relaxa.",
+    "Toque sua própria cintura de forma erótica por 20 segundos, com o adversário comentando.",
+    "Sussurre uma frase sexual que te deixe envergonhado(a) por 15 segundos.",
+    "Faça uma dança nua em câmera lenta por 1 minuto, enquanto o adversário aplaude.",
+    "Imite um orgasmo com movimentos do corpo por 30 segundos, enquanto o adversário observa.",
+    "Toque seu próprio ombro de forma sensual por 20 segundos, mantendo contato visual.",
+    "Confesse uma fantasia proibida com o adversário por 20 segundos, enquanto ele faz comentários.",
+    "Faça uma pose nua que mostre onde quer ser tocado(a) por 15 segundos.",
+    "Gema como se estivesse sendo chupado(a) por 20 segundos, com o adversário rindo.",
+    "Descreva como provocaria o adversário num elevador por 30 segundos, mantendo o olhar fixo.",
+    // 40 benéficas novas
+    "O adversário deve imitar um orgasmo com gemidos altos por 20 segundos enquanto você sorri.",
+    "O adversário deve tocar sua própria coxa de forma sensual por 20 segundos enquanto você faz comentários quentes.",
+    "O adversário deve descrever uma fantasia embaraçosa com você por 30 segundos.",
+    "O adversário deve fazer uma dança nua desajeitada por 1 minuto enquanto você aplaude.",
+    "O adversário deve sussurrar algo tão safado que o faça corar por 15 segundos.",
+    "O adversário deve imitar uma cena de sexo selvagem com gestos por 30 segundos enquanto você observa.",
+    "O adversário deve tocar seu próprio peito de forma erótica por 20 segundos enquanto você ri.",
+    "O adversário deve confessar um desejo secreto sobre você por 20 segundos enquanto você posa.",
+    "O adversário deve fazer uma pose nua e sensual por 15 segundos enquanto você elogia sarcasticamente.",
+    "O adversário deve gemer como se estivesse sendo dominado(a) por você por 20 segundos.",
+    "O adversário deve descrever como te chuparia com detalhes por 30 segundos enquanto você relaxa.",
+    "O adversário deve imitar um beijo intenso no ar por 20 segundos enquanto você faz comentários.",
+    "O adversário deve tocar sua própria nuca de forma provocante por 20 segundos enquanto você observa.",
+    "O adversário deve fazer uma dança sensual com gestos embaraçosos por 30 segundos enquanto você ri.",
+    "O adversário deve imitar o som de uma palmada erótica por 15 segundos enquanto você sorri.",
+    "O adversário deve confessar um momento embaraçoso de tesão por você por 20 segundos.",
+    "O adversário deve imitar uma transa lenta com gestos por 30 segundos enquanto você aplaude.",
+    "O adversário deve tocar sua própria barriga de forma sensual por 20 segundos enquanto você comenta.",
+    "O adversário deve gemer suavemente como se estivesse sendo tocado(a) por você por 20 segundos.",
+    "O adversário deve fazer uma pose sexual que revele um desejo secreto por 15 segundos enquanto você observa.",
+    "O adversário deve descrever um sexo público com você por 30 segundos enquanto você sorri.",
+    "O adversário deve imitar um boquete ou dedada com gestos por 20 segundos enquanto você relaxa.",
+    "O adversário deve tocar sua própria cintura de forma erótica por 20 segundos enquanto você faz comentários.",
+    "O adversário deve sussurrar uma frase sexual que o faça tremer por 15 segundos.",
+    "O adversário deve fazer uma dança nua em câmera lenta por 1 minuto enquanto você aplaude.",
+    "O adversário deve imitar um orgasmo com movimentos do corpo por 30 segundos enquanto você observa.",
+    "O adversário deve tocar seu próprio ombro de forma sensual por 20 segundos enquanto você ri.",
+    "O adversário deve confessar uma fantasia proibida com você por 20 segundos enquanto você posa.",
+    "O adversário deve fazer uma pose nua que mostre onde quer ser tocado(a) por 15 segundos.",
+    "O adversário deve gemer como se estivesse sendo chupado(a) por você por 20 segundos.",
+    "O adversário deve descrever como te provocaria num elevador por 30 segundos enquanto você relaxa.",
+    "O adversário deve imitar um beijo apaixonado no ar por 20 segundos enquanto você faz comentários.",
+    "O adversário deve tocar sua própria coxa interna de forma provocante por 20 segundos enquanto você observa.",
+    "O adversário deve fazer uma dança sensual desajeitada por 30 segundos enquanto você ri.",
+    "O adversário deve imitar o som de uma transa intensa por 20 segundos enquanto você sorri.",
+    "O adversário deve confessar um momento de tesão incontrolável por você por 20 segundos.",
+    "O adversário deve imitar uma transa selvagem com gestos por 30 segundos enquanto você aplaude.",
+    "O adversário deve tocar seu próprio peito de forma erótica por 20 segundos enquanto você comenta.",
+    "O adversário deve gemer como se estivesse sendo dominado(a) por você por 20 segundos.",
+    "O adversário deve fazer uma pose sexual que revele um fetiche secreto por 15 segundos enquanto você observa.",
+    // 60 maléficas novas
+    "Imite um orgasmo com gemidos exagerados por 30 segundos enquanto o adversário te encara.",
+    "Toque sua própria coxa de forma sensual por 20 segundos, mantendo contato visual com o adversário.",
+    "Descreva uma fantasia embaraçosa com o adversário por 30 segundos, com detalhes quentes.",
+    "Faça uma dança nua desajeitada por 1 minuto enquanto o adversário ri.",
+    "Sussurre algo tão safado que te faça corar por 15 segundos, com o adversário ouvindo.",
+    "Imite uma cena de sexo intenso com gestos por 30 segundos, enquanto o adversário observa.",
+    "Toque seu próprio peito de forma erótica por 20 segundos, mantendo o olhar fixo no adversário.",
+    "Confesse um desejo secreto sobre o adversário por 20 segundos, enquanto ele faz comentários.",
+    "Faça uma pose nua e sensual por 15 segundos, enquanto o adversário elogia sarcasticamente.",
+    "Gema como se estivesse sendo dominado(a) pelo adversário por 20 segundos.",
+    "Descreva como chuparia o adversário com detalhes por 30 segundos, mantendo contato visual.",
+    "Imite um beijo intenso no ar por 20 segundos, encarando o adversário.",
+    "Toque sua própria nuca de forma provocante por 20 segundos, enquanto o adversário faz comentários.",
+    "Faça uma dança sensual com gestos embaraçosos por 30 segundos, enquanto o adversário ri.",
+    "Imite o som de uma palmada erótica por 15 segundos, com o adversário sorrindo.",
+    "Confesse um momento embaraçoso de tesão por 20 segundos, enquanto o adversário observa.",
+    "Imite uma transa lenta com gestos por 30 segundos, enquanto o adversário aplaude.",
+    "Toque sua própria barriga de forma sensual por 20 segundos, mantendo contato visual.",
+    "Gema suavemente como se estivesse sendo tocado(a) por 20 segundos, com o adversário rindo.",
+    "Faça uma pose sexual que revele um desejo secreto por 15 segundos, enquanto o adversário observa.",
+    "Descreva um sexo público com o adversário por 30 segundos, mantendo o olhar fixo.",
+    "Imite um boquete ou dedada com gestos por 20 segundos, enquanto o adversário relaxa.",
+    "Toque sua própria cintura de forma erótica por 20 segundos, com o adversário comentando.",
+    "Sussurre uma frase sexual que te deixe envergonhado(a) por 15 segundos.",
+    "Faça uma dança nua em câmera lenta por 1 minuto, enquanto o adversário aplaude.",
+    "Imite um orgasmo com movimentos do corpo por 30 segundos, enquanto o adversário observa.",
+    "Toque seu próprio ombro de forma sensual por 20 segundos, mantendo contato visual.",
+    "Confesse uma fantasia proibida com o adversário por 20 segundos, enquanto ele faz comentários.",
+    "Faça uma pose nua que mostre onde quer ser tocado(a) por 15 segundos.",
+    "Gema como se estivesse sendo chupado(a) por 20 segundos, com o adversário rindo.",
+    "Descreva como provocaria o adversário num elevador por 30 segundos, mantendo o olhar fixo.",
+    "Imite um beijo apaixonado no ar por 20 segundos, enquanto o adversário te encara.",
+    "Toque sua própria coxa interna de forma provocante por 20 segundos, com o adversário observando.",
+    "Faça uma dança sensual desajeitada por 30 segundos, enquanto o adversário ri.",
+    "Imite o som de uma transa intensa por 20 segundos, com o adversário sorrindo.",
+    "Confesse um momento de tesão incontrolável por 20 segundos, enquanto o adversário observa.",
+    "Imite uma transa selvagem com gestos por 30 segundos, enquanto o adversário aplaude.",
+    "Toque seu próprio peito de forma erótica por 20 segundos, mantendo contato visual.",
+    "Gema como se estivesse sendo dominado(a) por 20 segundos, com o adversário rindo.",
+    "Faça uma pose sexual que revele um fetiche secreto por 15 segundos, enquanto o adversário observa.",
+    "Descreva um sexo na praia com o adversário por 30 segundos, mantendo o olhar fixo.",
+    "Imite um boquete ou dedada com gestos por 20 segundos, enquanto o adversário relaxa.",
+    "Toque sua própria cintura de forma erótica por 20 segundos, com o adversário comentando.",
+    "Sussurre uma frase sexual que te deixe envergonhado(a) por 15 segundos.",
+    "Faça uma dança nua em câmera lenta por 1 minuto, enquanto o adversário aplaude.",
+    "Imite um orgasmo com movimentos do corpo por 30 segundos, enquanto o adversário observa.",
+    "Toque seu próprio ombro de forma sensual por 20 segundos, mantendo contato visual.",
+    "Confesse uma fantasia proibida com o adversário por 20 segundos, enquanto ele faz comentários.",
+    "Faça uma pose nua que mostre onde quer ser tocado(a) por 15 segundos.",
+    "Gema como se estivesse sendo chupado(a) por 20 segundos, com o adversário rindo.",
+    "Descreva como provocaria o adversário num carro por 30 segundos, mantendo o olhar fixo.",
+    "Imite um beijo apaixonado no ar por 20 segundos, enquanto o adversário te encara.",
+    "Toque sua própria coxa interna de forma provocante por 20 segundos, com o adversário observando.",
+    "Faça uma dança sensual desajeitada por 30 segundos, enquanto o adversário ri.",
+    "Imite o som de uma transa intensa por 20 segundos, com o adversário sorrindo.",
+    "Confesse um momento de tesão incontrolável por 20 segundos, enquanto o adversário observa.",
+    "Imite uma transa selvagem com gestos por 30 segundos, enquanto o adversário aplaude.",
+    "Toque seu próprio peito de forma erótica por 20 segundos, mantendo contato visual.",
+    "Gema como se estivesse sendo dominado(a) por 20 segundos, com o adversário rindo.",
+    "Faça uma pose sexual que revele um fetiche secreto por 15 segundos, enquanto o adversário observa."
+        ];
+
+        const punicoes = [
+            // 30 cartas existentes
+    "Segure meu pau ou buceta por 1 minuto, com olhar fixo.",
+    "Roce seu corpo nu no meu por 30 segundos, sentindo meu calor.",
+    "Lamba meu pescoço lentamente por 15 segundos, mantendo contato visual.",
+    "Toque minha bunda de forma sensual por 20 segundos, enquanto eu gemo.",
+    "Imite uma transa intensa comigo, com toques reais, por 30 segundos.",
+    "Aperte meus mamilos com suavidade por 20 segundos, olhando nos meus olhos.",
+    "Deslize as mãos pela minha cintura por 20 segundos, como se fosse me foder.",
+    "Chupe meu dedo com intensidade por 15 segundos, mantendo contato visual.",
+    "Envolva-me num abraço nu por 1 minuto, roçando nossos corpos.",
+    "Imite um boquete ou dedada com toques reais por 20 segundos, com olhar fixo.",
+    "Toque meu peito de forma erótica por 20 segundos, enquanto eu faço comentários.",
+    "Roce sua coxa na minha por 20 segundos, sentindo o tesão subir.",
+    "Segure meu rosto e imite um beijo apaixonado por 20 segundos, sem tocar.",
+    "Toque minha nuca de forma sensual por 20 segundos, enquanto eu gemo.",
+    "Imite uma cena de sexo comigo, com roçadas, por 30 segundos.",
+    "Aperte minha bunda com força por 20 segundos, mantendo contato visual.",
+    "Lamba minha orelha lentamente por 15 segundos, com meu olhar fixo.",
+    "Deslize as mãos pelo meu corpo como se estivesse me chupando por 20 segundos.",
+    "Imite um orgasmo enquanto roça meu corpo por 30 segundos.",
+    "Toque minha cintura de forma erótica por 20 segundos, enquanto eu comento.",
+    "Segure minhas mãos e imite uma transa lenta por 20 segundos, com olhar fixo.",
+    "Roce seu peito no meu por 20 segundos, sentindo o calor.",
+    "Chupe meu pescoço com intensidade por 15 segundos, mantendo contato visual.",
+    "Envolva-me num abraço nu e gema como se estivesse gozando por 30 segundos.",
+    "Toque meu ombro de forma sensual por 20 segundos, enquanto eu faço comentários.",
+    "Imite uma transa selvagem comigo, com toques reais, por 30 segundos.",
+    "Segure minha cintura e roce seu corpo no meu por 20 segundos.",
+    "Lamba meu dedo com desejo por 15 segundos, com meu olhar fixo.",
+    "Toque minha coxa interna de forma erótica por 20 segundos, enquanto eu gemo.",
+    "Imite uma cena de sexo em público comigo, com roçadas, por 30 segundos.",
+    // 100 novas cartas
+     "Aperte a bunda do adversário com força por 20 segundos, mantendo contato visual.",
+    "Roce seu corpo nu no do adversário por 30 segundos, sentindo o calor.",
+    "Segure o rosto do adversário e imite um beijo intenso por 20 segundos.",
+    "Toque a coxa interna do adversário de forma sensual por 20 segundos, com olhar fixo.",
+    "Envolva o adversário num abraço nu por 1 minuto, roçando lentamente.",
+    "Lamba o pescoço do adversário com intensidade por 15 segundos.",
+    "Deslize as mãos pela cintura do adversário por 20 segundos, provocando arrepios.",
+    "Imite uma transa com roçadas reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure as mãos do adversário e simule uma punheta ou dedada por 20 segundos.",
+    "Toque o peito do adversário de forma erótica por 20 segundos, enquanto ele geme.",
+    "Apoie sua testa na do adversário e gemam juntos por 30 segundos.",
+    "Roce sua coxa na do adversário por 20 segundos, sentindo o tesão.",
+    "Chupe o dedo do adversário com intensidade por 15 segundos, mantendo contato visual.",
+    "Envolva o adversário num abraço nu e imite um orgasmo por 30 segundos.",
+    "Toque a nuca do adversário de forma sensual por 20 segundos, enquanto ele faz comentários.",
+    "Imite uma cena de sexo com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure a cintura do adversário e roce seu corpo por 20 segundos.",
+    "Lamba a orelha do adversário lentamente por 15 segundos, com ele te encarando.",
+    "Toque a barriga do adversário de forma erótica por 20 segundos, sentindo o calor.",
+    "Imite uma transa intensa com roçadas por 30 segundos, enquanto o adversário geme.",
+    "Aperte o ombro do adversário com força por 20 segundos, mantendo contato visual.",
+    "Roce seu peito no do adversário por 20 segundos, sentindo o tesão.",
+    "Segure o rosto do adversário e imite um beijo apaixonado por 20 segundos.",
+    "Toque a coxa do adversário de forma sensual por 20 segundos, com olhar fixo.",
+    "Envolva o adversário num abraço nu por 1 minuto, roçando com intensidade.",
+    "Lamba o pescoço do adversário com desejo por 15 segundos.",
+    "Deslize as mãos pela bunda do adversário por 20 segundos, provocando arrepios.",
+    "Imite uma transa com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure as mãos do adversário e simule um boquete por 20 segundos.",
+    "Toque o peito do adversário de forma erótica por 20 segundos, enquanto ele faz comentários.",
+    "Apoie sua testa na do adversário e gemam juntos por 30 segundos.",
+    "Roce sua coxa na do adversário por 20 segundos, sentindo o calor.",
+    "Chupe o dedo do adversário com intensidade por 15 segundos, mantendo contato visual.",
+    "Envolva o adversário num abraço nu e imite um orgasmo por 30 segundos.",
+    "Toque a nuca do adversário de forma sensual por 20 segundos, enquanto ele geme.",
+    "Imite uma cena de sexo com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure a cintura do adversário e roce seu corpo por 20 segundos.",
+    "Lamba a orelha do adversário lentamente por 15 segundos, com ele te encarando.",
+    "Toque a barriga do adversário de forma erótica por 20 segundos, sentindo o calor.",
+    "Imite uma transa intensa com roçadas por 30 segundos, enquanto o adversário geme.",
+    "Aperte o ombro do adversário com força por 20 segundos, mantendo contato visual.",
+    "Roce seu peito no do adversário por 20 segundos, sentindo o tesão.",
+    "Segure o rosto do adversário e imite um beijo apaixonado por 20 segundos.",
+    "Toque a coxa do adversário de forma sensual por 20 segundos, com olhar fixo.",
+    "Envolva o adversário num abraço nu por 1 minuto, roçando com intensidade.",
+    "Lamba o pescoço do adversário com desejo por 15 segundos.",
+    "Deslize as mãos pela bunda do adversário por 20 segundos, provocando arrepios.",
+    "Imite uma transa com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure as mãos do adversário e simule um boquete por 20 segundos.",
+    "Toque o peito do adversário de forma erótica por 20 segundos, enquanto ele faz comentários.",
+    "Apoie sua testa na do adversário e gemam juntos por 30 segundos.",
+    "Roce sua coxa na do adversário por 20 segundos, sentindo o calor.",
+    "Chupe o dedo do adversário com intensidade por 15 segundos, mantendo contato visual.",
+    "Envolva o adversário num abraço nu e imite um orgasmo por 30 segundos.",
+    "Toque a nuca do adversário de forma sensual por 20 segundos, enquanto ele geme.",
+    "Imite uma cena de sexo com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure a cintura do adversário e roce seu corpo por 20 segundos.",
+    "Lamba a orelha do adversário lentamente por 15 segundos, com ele te encarando.",
+    "Toque a barriga do adversário de forma erótica por 20 segundos, sentindo o calor.",
+    "Imite uma transa intensa com roçadas por 30 segundos, enquanto o adversário geme.",
+    "Aperte o ombro do adversário com força por 20 segundos, mantendo contato visual.",
+    "Roce seu peito no do adversário por 20 segundos, sentindo o tesão.",
+    "Segure o rosto do adversário e imite um beijo apaixonado por 20 segundos.",
+    "Toque a coxa do adversário de forma sensual por 20 segundos, com olhar fixo.",
+    "Envolva o adversário num abraço nu por 1 minuto, roçando com intensidade.",
+    "Lamba o pescoço do adversário com desejo por 15 segundos.",
+    "Deslize as mãos pela bunda do adversário por 20 segundos, provocando arrepios.",
+    "Imite uma transa com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure as mãos do adversário e simule um boquete por 20 segundos.",
+    "Toque o peito do adversário de forma erótica por 20 segundos, enquanto ele faz comentários.",
+    "Apoie sua testa na do adversário e gemam juntos por 30 segundos.",
+    "Roce sua coxa na do adversário por 20 segundos, sentindo o calor.",
+    "Chupe o dedo do adversário com intensidade por 15 segundos, mantendo contato visual.",
+    "Envolva o adversário num abraço nu e imite um orgasmo por 30 segundos.",
+    "Toque a nuca do adversário de forma sensual por 20 segundos, enquanto ele geme.",
+    "Imite uma cena de sexo com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure a cintura do adversário e roce seu corpo por 20 segundos.",
+    "Lamba a orelha do adversário lentamente por 15 segundos, com ele te encarando.",
+    "Toque a barriga do adversário de forma erótica por 20 segundos, sentindo o calor.",
+    "Imite uma transa intensa com roçadas por 30 segundos, enquanto o adversário geme.",
+    "Aperte o ombro do adversário com força por 20 segundos, mantendo contato visual.",
+    "Roce seu peito no do adversário por 20 segundos, sentindo o tesão.",
+    "Segure o rosto do adversário e imite um beijo apaixonado por 20 segundos.",
+    "Toque a coxa do adversário de forma sensual por 20 segundos, com olhar fixo.",
+    "Envolva o adversário num abraço nu por 1 minuto, roçando com intensidade.",
+    "Lamba o pescoço do adversário com desejo por 15 segundos.",
+    "Deslize as mãos pela bunda do adversário por 20 segundos, provocando arrepios.",
+    "Imite uma transa com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure as mãos do adversário e simule um boquete por 20 segundos.",
+    "Toque o peito do adversário de forma erótica por 20 segundos, enquanto ele faz comentários.",
+    "Apoie sua testa na do adversário e gemam juntos por 30 segundos.",
+    "Roce sua coxa na do adversário por 20 segundos, sentindo o calor.",
+    "Chupe o dedo do adversário com intensidade por 15 segundos, mantendo contato visual.",
+    "Envolva o adversário num abraço nu e imite um orgasmo por 30 segundos.",
+    "Toque a nuca do adversário de forma sensual por 20 segundos, enquanto ele geme.",
+    "Imite uma cena de sexo com toques reais por 30 segundos, mantendo o olhar fixo.",
+    "Segure a cintura do adversário e roce seu corpo por 20 segundos.",
+    "Lamba a orelha do adversário lentamente por 15 segundos, com ele te encarando.",
+    "Toque a barriga do adversário de forma erótica por 20 segundos, sentindo o calor.",
+    "Imite uma transa intensa com roçadas por 30 segundos, enquanto o adversário geme.",
+            " Sirva o adversário como escravo",
+            " Ande de quatro até o próximo turno"
+        ];
+
+        const Indisponível = [
+            " "
+        ];
+
+       // VARIÁVEIS DO JOGO
+        let pontosJogador1 = 0;
+        let pontosJogador2 = 0;
+        let turnoJogador1 = true;
+        let timer;
+        let tempoRestante = 260;
+        let categoriaAtual = '';
+        let isPunicao = false;
+        let cartaRecusada = false;
+
+        // FUNÇÃO NOVA: Atualizar indicador de vez
+        function atualizarVezJogador() {
+            const jogador1Container = document.getElementById('jogador1-container');
+            const jogador2Container = document.getElementById('jogador2-container');
+            const statusJ1 = document.getElementById('status-j1');
+            const statusJ2 = document.getElementById('status-j2');
+            
+            if (turnoJogador1) {
+                jogador1Container.classList.add('vez');
+                jogador2Container.classList.remove('vez');
+                statusJ1.textContent = 'Sua vez!';
+                statusJ2.textContent = 'Aguardando...';
+            } else {
+                jogador1Container.classList.remove('vez');
+                jogador2Container.classList.add('vez');
+                statusJ1.textContent = 'Aguardando...';
+                statusJ2.textContent = 'Sua vez!';
+            }
+        }
+
+        function atualizarPlacar() {
+            let nomeJ1 = document.getElementById('nomeJ1').value || 'Jogador 1';
+            let nomeJ2 = document.getElementById('nomeJ2').value || 'Jogador 2';
+            document.getElementById('placar').innerText = `${nomeJ1}: ${pontosJogador1} | ${nomeJ2}: ${pontosJogador2}`;
+        }
+
+        function sortearCarta(categoria) {
+            let cartas;
+            switch (categoria) {
+                case 'verdade': cartas = verdades; break;
+                case 'desafio': cartas = desafios; break;
+                case 'surpresa': cartas = surpresas; break;
+                case 'punicao': cartas = punicoes; break;
+                case 'Indisponível': cartas = Indisponível; break;
+                default: cartas = ["Carta não encontrada"];
+            }
+            
+            const cartaSorteada = cartas[Math.floor(Math.random() * cartas.length)];
+            const cartaDiv = document.getElementById('carta');
+            cartaDiv.innerText = `Carta (${categoria.charAt(0).toUpperCase() + categoria.slice(1)}): ${cartaSorteada}`;
+            cartaDiv.classList.add('sorteada');
+            setTimeout(() => cartaDiv.classList.remove('sorteada'), 500);
+            
+            categoriaAtual = categoria;
+            isPunicao = (categoria === 'punicao') || cartaRecusada;
+            
+            // Atualizar botões baseado no tipo de carta
+            document.getElementById('cumprir').disabled = false;
+            document.getElementById('recusar').disabled = isPunicao;
+            
+            criarParticulas();
+            
+            if (categoria !== 'verdade' && !cartaRecusada) {
+                tempoRestante = 260;
+                iniciarTimer();
+            } else {
+                clearInterval(timer);
+                document.getElementById('timer').innerText = '';
+                document.getElementById('timer').classList.remove('piscar');
+            }
+            
+            // Resetar flag de carta recusada após sortear a punição
+            if (cartaRecusada) {
+                cartaRecusada = false;
+            }
+        }
+
+        function iniciarTimer() {
+            clearInterval(timer);
+            const timerDiv = document.getElementById('timer');
+            timer = setInterval(() => {
+                if (tempoRestante <= 0) {
+                    clearInterval(timer);
+                    timerDiv.innerText = '⏱ Tempo esgotado!';
+                    timerDiv.classList.remove('piscar');
+                    return;
+                }
+                const minutos = Math.floor(tempoRestante / 60);
+                const segundos = tempoRestante % 60;
+                timerDiv.innerText = `⏱ ${minutos}:${segundos < 10 ? '0' : ''}${segundos}`;
+                if (tempoRestante <= 30) {
+                    timerDiv.classList.add('piscar');
+                }
+                tempoRestante--;
+            }, 1000);
+        }
+
+        function mostrarMensagem(texto) {
+            const mensagemDiv = document.getElementById('mensagem');
+            mensagemDiv.innerText = texto;
+            mensagemDiv.style.display = 'block';
+            setTimeout(() => {
+                mensagemDiv.style.display = 'none';
+                mensagemDiv.innerText = '';
+            }, 3000);
+        }
+
+        function criarParticulas() {
+            const cartaDiv = document.getElementById('carta');
+            const rect = cartaDiv.getBoundingClientRect();
+            const emojis = ['❤️', '🧡', '💜', '💙', '💚'];
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.left = `${rect.left + Math.random() * rect.width}px`;
+                particle.style.top = `${rect.top + rect.height}px`;
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 2000);
+            }
+        }
+
+        function verificarPontuacao() {
+            let nomeJ1 = document.getElementById('nomeJ1').value || 'Jogador 1';
+            let nomeJ2 = document.getElementById('nomeJ2').value || 'Jogador 2';
+            if (pontosJogador1 >= 5) {
+                mostrarMensagem(`${nomeJ1} pode escolher uma peça de roupa do adversário!`);
+                pontosJogador1 = 0;
+                criarParticulas();
+            }
+            if (pontosJogador2 >= 5) {
+                mostrarMensagem(`${nomeJ2} pode escolher uma peça de roupa do adversário!`);
+                pontosJogador2 = 0;
+                criarParticulas();
+            }
+            atualizarPlacar();
+        }
+
+        // Event Listeners
+        document.getElementById('verdade').addEventListener('click', () => sortearCarta('verdade'));
+        document.getElementById('desafio').addEventListener('click', () => sortearCarta('desafio'));
+        document.getElementById('surpresa').addEventListener('click', () => sortearCarta('surpresa'));
+        document.getElementById('punicao').addEventListener('click', () => sortearCarta('punicao'));
+        document.getElementById('Indisponível').addEventListener('click', () => sortearCarta('Indisponível'));
+
+        document.getElementById('cumprir').addEventListener('click', () => {
+            if (!categoriaAtual) return;
+            clearInterval(timer);
+            document.getElementById('timer').innerText = '';
+            document.getElementById('timer').classList.remove('piscar');
+            
+            // Sistema de pontuação
+            if (categoriaAtual === 'punicao') {
+                pontosJogador2 += turnoJogador1 ? 1 : 0;
+                pontosJogador1 += !turnoJogador1 ? 1 : 0;
+            } else {
+                pontosJogador1 += turnoJogador1 ? 1 : 0;
+                pontosJogador2 += !turnoJogador1 ? 1 : 0;
+            }
+            
+            verificarPontuacao();
+            document.getElementById('carta').innerText = 'Clique em uma categoria para sortear uma carta.';
+            document.getElementById('cumprir').disabled = true;
+            document.getElementById('recusar').disabled = true;
+            
+            // MUDAR O TURNO E ATUALIZAR O INDICADOR
+            turnoJogador1 = !turnoJogador1;
+            atualizarVezJogador();
+            
+            categoriaAtual = '';
+            isPunicao = false;
+        });
+
+        document.getElementById('recusar').addEventListener('click', () => {
+            if (!categoriaAtual || isPunicao) return;
+            
+            clearInterval(timer);
+            document.getElementById('timer').innerText = '';
+            document.getElementById('timer').classList.remove('piscar');
+            
+            // Marcar que uma carta foi recusada e sortear punição obrigatória
+            cartaRecusada = true;
+            mostrarMensagem("Você recusou a carta! Agora deve cumprir uma punição.");
+            sortearCarta('punicao');
+        });
+
+        document.getElementById('nomeJ1').addEventListener('input', atualizarPlacar);
+        document.getElementById('nomeJ2').addEventListener('input', atualizarPlacar);
+
+        // INICIALIZAR
+        atualizarPlacar();
+        atualizarVezJogador(); // Inicializar o indicador de vez
+    </script>
+</body>
+</html>
+  Made by Doru(Miguel) - 2025
+Direitos do código somente com autorização.
+ 
